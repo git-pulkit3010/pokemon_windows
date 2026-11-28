@@ -1,0 +1,51 @@
+name: Test and publish Windows release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing draft release tag
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    env:
+      ELECTRON_VERSION: 45.5.0
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the test runner
+        shell: pwsh
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install chromium
+      - name: Build the Windows and browser editions
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force build | Out-Null
+          $runtime = "electron-v$env:ELECTRON_VERSION-win32-x64.zip"
+          Invoke-WebRequest "https://github.com/electron/electron/releases/download/v$env:ELECTRON_VERSION/$runtime" -OutFile "build/$runtime"
+          python tools/build.py --windows "build/$runtime"
+          Expand-Archive build/Lumenwild-Windows.zip -DestinationPath build/windows-test
+      - name: Test gameplay and Windows launch
+        shell: pwsh
+        run: |
+          node tests/playthrough.cjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node tests/desktop.cjs build/windows-test/Lumenwild/Lumenwild.exe
+      - name: Publish the tested downloads
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          $draft = gh release view "$env:RELEASE_TAG" --json isDraft --jq '.isDraft'
+          if ($LASTEXITCODE -ne 0 -or $draft -ne 'true') { throw 'Select an existing draft release.' }
+          gh release upload "$env:RELEASE_TAG" build/Lumenwild-Windows.zip build/Lumenwild.html
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          gh release edit "$env:RELEASE_TAG" --draft=false --latest
