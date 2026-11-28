@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Explore the Lumenwild valley, catch wild companions, and challenge the Dawn Observatory.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <meta id="sprite-sheet" content="{{SPRITES}}">
+  <link rel="icon" href="{{ICON}}">
+  <title>Lumenwild</title>
+  <style>{{CSS}}</style>
+</head>
+<body>
+  <main id="cabinet">
+    <header class="top">
+      <div class="brand" aria-label="Lumenwild">
+        <div class="brand-mark" aria-hidden="true"></div>
+        <span>Lumenwild</span>
+      </div>
+      <div class="window-controls">
+        <button id="sound" type="button" aria-pressed="true"><span class="sound-pip" aria-hidden="true"></span><span>Sound on</span></button>
+        <button id="fullscreen" type="button" title="Full screen (F11)"><span class="expand-mark" aria-hidden="true"></span><span>Full screen</span></button>
+      </div>
+    </header>
+    <div class="bezel">
+      <canvas id="screen" width="480" height="300" tabindex="0" aria-label="Lumenwild game. Enter selects. Arrows or W A S D move. Escape opens the menu.">
+        Lumenwild requires a browser that supports Canvas.
+      </canvas>
+    </div>
+    <footer class="controls" aria-label="Keyboard controls">
+      <span><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> <span class="action">Move</span></span>
+      <span><kbd>E</kbd> <span class="action">Interact</span></span>
+      <span><kbd>J</kbd> <span class="action">Field Guide</span></span>
+      <span><kbd>T</kbd> <span class="action">Team</span></span>
+      <span><kbd>M</kbd> <span class="action">Map</span></span>
+      <span><kbd>Esc</kbd> <span class="action">Menu</span></span>
+    </footer>
+    <div id="announce" role="status" aria-live="polite" class="sr-only"></div>
+  </main>
+  <script>{{JS}}</script>
+</body>
+</html>
